@@ -5,6 +5,7 @@ the CONTENTS pointed at pages that were never printed. Those two lines now
 appear only when their part is in the PDF.
 """
 import re
+import unicodedata
 
 from pypdf import PdfReader
 
@@ -26,7 +27,10 @@ def _text(guide):
 
 def _toc_numbers(text):
     # an Arabic CONTENTS line extracts as " . <title>N" (right-to-left), " N. <title>" or a lone " N"
-    # line, depending on the pypdf version (7.x drops the leading space)
+    # line, depending on the pypdf version (7.x drops the leading space). Only the text after the
+    # CONTENTS heading counts: pypdf 6.x extracts the page number "1" as a lone line at the top.
+    text = unicodedata.normalize("NFKC", text)
+    text = text.split("المحتويات", 1)[-1]
     return ["".join(m) for m in re.findall(r"(?m)^ ?(?:\. .*?([0-9])|([0-9])\. .*|([0-9]))$", text)]
 
 
