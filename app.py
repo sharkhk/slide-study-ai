@@ -4023,6 +4023,10 @@ _PDF_CHAR_MAP = {
     " ": " ", " ": " ", " ": " ", " ": " ", " ": " ",
     " ": " ", "　": " ",
     "​": "", "⁠": "", "﻿": "", "­": "",
+    # Tick/cross marks and ★ have no Helvetica/Symbol glyph and no decomposition,
+    # so they were DROPPED ("Cell wall | ✓ | ✗" printed with empty cells). √ is
+    # the Symbol font's tick-shaped radical; × and * are WinAnsi.
+    "✓": "√", "✔": "√", "✅": "√", "✗": "×", "✘": "×", "❌": "×", "★": "*",
 }
 _PDF_CHAR_RE = re.compile("[" + "".join(_PDF_CHAR_MAP) + "]")
 
