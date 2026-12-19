@@ -4027,6 +4027,10 @@ _PDF_CHAR_MAP = {
     # so they were DROPPED ("Cell wall | ✓ | ✗" printed with empty cells). √ is
     # the Symbol font's tick-shaped radical; × and * are WinAnsi.
     "✓": "√", "✔": "√", "✅": "√", "✗": "×", "✘": "×", "❌": "×", "★": "*",
+    # Long arrows and maps-to have no glyph and no decomposition, so they were
+    # DROPPED ("p ⟹ q" printed as "p  q"); the Symbol font draws ⇒ ⇐ ⇔ → ← ↔.
+    "⟹": "⇒", "⟸": "⇐", "⟺": "⇔", "⟶": "→", "⟵": "←", "⟷": "↔",
+    "↦": "→", "⟼": "→",
 }
 _PDF_CHAR_RE = re.compile("[" + "".join(_PDF_CHAR_MAP) + "]")
 
@@ -4053,6 +4057,8 @@ _PDF_ALT_MAP = {
     # superscript/subscript minus decompose to U+2212, which neither font has:
     # dropped, "10⁻⁵" printed as "105" and "m⁻²" as "m²"
     "⁻": "-", "₋": "-",
+    # dropped: "ε ≪ 1" printed as "ε  1", "g∘f" as "gf"
+    "≪": "<<", "≫": ">>", "∘": "°",
 }
 
 # Superscripts Helvetica lacks (⁻ ⁴ ⁿ ...) are drawn raised with <super> in
