@@ -4031,6 +4031,11 @@ _PDF_CHAR_MAP = {
     # DROPPED ("p ⟹ q" printed as "p  q"); the Symbol font draws ⇒ ⇐ ⇔ → ← ↔.
     "⟹": "⇒", "⟸": "⇐", "⟺": "⇔", "⟶": "→", "⟵": "←", "⟷": "↔",
     "↦": "→", "⟼": "→",
+    # Heavy/diagonal arrows, angle brackets, ⋯, heavy crosses, checkboxes, ‖, ∶
+    # and ≔ were DROPPED too ("Input ➡ Output" → "Input  Output", "‖v‖" → "v").
+    "➡": "→", "➔": "→", "➜": "→", "➤": "→", "⬅": "←", "⬆": "↑", "⬇": "↓",
+    "↗": "↑", "↘": "↓", "⟨": "\u2329", "⟩": "\u232a", "⋯": "…", "✕": "×", "✖": "×",
+    "☐": "[ ]", "☑": "[√]", "☒": "[×]", "‖": "||", "∶": ":", "≔": ":=",
 }
 _PDF_CHAR_RE = re.compile("[" + "".join(_PDF_CHAR_MAP) + "]")
 
