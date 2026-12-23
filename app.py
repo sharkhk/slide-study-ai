@@ -4095,6 +4095,17 @@ _PDF_ALT_MAP = {
 # stay flat (H₂O → H2O keeps its meaning).
 _PDF_SUPER_TAG = "<super>"
 
+def _pdf_symbol_alt(ch):
+    """Symbol-font stand-in (letters only) from the NFKC fold, or "": maths-alphabet
+    Greek (𝜃 𝜋 𝛼) and ϵ fold to plain Greek, which Helvetica lacks but Symbol
+    draws - the WinAnsi-only fallback DROPPED them ("𝜃 = 𝜋/2" → " = /2")."""
+    alt = _ud.normalize("NFKC", ch)
+    if ch not in _PDF_ALT_MAP and alt.isalpha() \
+            and not all(_enc_ok(c, "cp1252") for c in alt) \
+            and all(_enc_ok(c, "symbol") for c in alt):
+        return alt
+    return ""
+
 def _pdf_winansi_alt(ch):
     """WinAnsi stand-in for a character neither Helvetica nor Symbol can draw:
     ⇌ → <=>, ₹ → Rs, H₂O → H2O, ﬁ → fi, full-width → ASCII, then accents
@@ -4129,6 +4140,9 @@ def _pdf_latin_markup(s):
             flush(); out.append(esc(ch)); continue
         if _enc_ok(ch, "symbol"):
             sym.append(ch); continue
+        sym_alt = _pdf_symbol_alt(ch)
+        if sym_alt:
+            sym.extend(sym_alt); continue
         flush()
         alt = esc(_pdf_winansi_alt(ch))
         raised = _ud.decomposition(ch).startswith(_PDF_SUPER_TAG)
@@ -4181,7 +4195,7 @@ def _ar_pdf_text(s):
             continue
         for c in _pdf_normalize(ch):  # lookalike hyphens/spaces → plain ones
             out.append(c if (has.get(ord(c)) or _enc_ok(c, "cp1252") or _enc_ok(c, "symbol"))
-                       else _pdf_winansi_alt(c))
+                       else (_pdf_symbol_alt(c) or _pdf_winansi_alt(c)))
     return "".join(out)
 
 
