@@ -4071,6 +4071,8 @@ _PDF_CHAR_MAP = {
     "↺": "(anticlockwise)", "↻": "(clockwise)", "⇝": "~>",
     # Also DROPPED: "f‴(x)" → "f(x)" (not the third derivative), "⌀ 10 mm" → " 10 mm".
     "‴": "′′′", "⌀": "Ø", "‱": "/10000", "℧": "mho", "₸": "KZT", "❗": "!", "❓": "?",
+    # Also DROPPED: "A ∖ B" → "A  B", "x ≦ 5" → "x  5" (no longer an inequality).
+    "⋂": "∩", "⋃": "∪", "∖": "\\", "∕": "/", "≦": "≤", "≧": "≥",
 }
 _PDF_CHAR_RE = re.compile("[" + "".join(_PDF_CHAR_MAP) + "]")
 
