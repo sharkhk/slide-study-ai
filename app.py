@@ -4111,6 +4111,10 @@ def _pdf_symbol_alt(ch):
     Greek (𝜃 𝜋 𝛼) and ϵ fold to plain Greek, which Helvetica lacks but Symbol
     draws - the WinAnsi-only fallback DROPPED them ("𝜃 = 𝜋/2" → " = /2")."""
     alt = _ud.normalize("NFKC", ch)
+    if not all(_enc_ok(c, "symbol") for c in alt):
+        # Accented Greek (ό ή ἀ ΐ) keeps its accent under NFKC and was DROPPED
+        # ("λόγος" → "λγος"); the bare letter is in the Symbol font.
+        alt = "".join(c for c in _ud.normalize("NFKD", ch) if not _ud.combining(c))
     if ch not in _PDF_ALT_MAP and alt.isalpha() \
             and not all(_enc_ok(c, "cp1252") for c in alt) \
             and all(_enc_ok(c, "symbol") for c in alt):
