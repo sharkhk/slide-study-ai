@@ -4000,8 +4000,9 @@ def _debullet(text):
     # Drop a leading list marker: bullet glyph, dash/asterisk, or "1." / "1)".
     # A dash or "N." directly followed by a digit is a number ("-273.15", "3.5"), not a marker.
     s = re.sub(r"^\s*(?:[" + _BULLET_GLYPHS + r"]+|[\-–—*]+(?!\d)|\d+[.)](?!\d))\s*", "", s)
-    # Any bullet glyph still inside the text is an inline separator → "; "
-    s = re.sub(r"\s*[" + _BULLET_GLYPHS + r"]+\s*", "; ", s)
+    # Any bullet glyph still inside the text is an inline separator → "; ".
+    # "∙" (bullet operator) is excluded here: inline it is the dot-product sign.
+    s = re.sub(r"\s*[" + _BULLET_GLYPHS.replace("∙", "") + r"]+\s*", "; ", s)
     # Tidy: collapse spaces, drop a "; " that lands right before punctuation, and
     # never emit doubled separators or a trailing one.
     s = re.sub(r"\s{2,}", " ", s)
@@ -4026,6 +4027,8 @@ _PDF_CHAR_MAP = {
     # Tick/cross marks and ★ have no Helvetica/Symbol glyph and no decomposition,
     # so they were DROPPED ("Cell wall | ✓ | ✗" printed with empty cells). √ is
     # the Symbol font's tick-shaped radical; × and * are WinAnsi.
+    # "∙" (bullet operator, the dot-product sign) has no glyph: Symbol's "⋅".
+    "∙": "⋅",
     "✓": "√", "✔": "√", "✅": "√", "✗": "×", "✘": "×", "❌": "×", "★": "*",
     # Long arrows and maps-to have no glyph and no decomposition, so they were
     # DROPPED ("p ⟹ q" printed as "p  q"); the Symbol font draws ⇒ ⇐ ⇔ → ← ↔.
