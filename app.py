@@ -4153,7 +4153,9 @@ def _pdf_latin_markup(s):
             out.append('<font face="Symbol">' + esc("".join(sym)) + "</font>")
             sym.clear()
 
-    for ch in _pdf_normalize(s):
+    # NFC first: a decomposed accent ("u" + U+0308) has no glyph and was DROPPED
+    # ("Müller" -> "Muller"); composed, "ü" is WinAnsi.
+    for ch in _pdf_normalize(_ud.normalize("NFC", s)):
         if (ch < " " or ch == "\x7f") and not ch.isspace():
             continue                   # NUL/ESC/DEL...: no Helvetica glyph (■)
         if _enc_ok(ch, "cp1252"):
@@ -4213,6 +4215,11 @@ def _ar_pdf_text(s):
         if has.get(ord(ch)):          # the Arabic font draws it as-is (e.g. U+2010)
             out.append(ch)
             continue
+        if out and _ud.combining(ch):  # decomposed Latin accent ("u" + U+0308): compose
+            comp = _ud.normalize("NFC", out[-1] + ch)   # it, or it is DROPPED ("Muller")
+            if len(comp) == 1 and (has.get(ord(comp)) or _enc_ok(comp, "cp1252")):
+                out[-1] = comp
+                continue
         for c in _pdf_normalize(ch):  # lookalike hyphens/spaces → plain ones
             out.append(c if (has.get(ord(c)) or _enc_ok(c, "cp1252") or _enc_ok(c, "symbol"))
                        else (_pdf_symbol_alt(c) or _pdf_winansi_alt(c)))
