@@ -3988,6 +3988,19 @@ def _as_dict(result, list_key=None):
 # (well-known), which must be preserved verbatim.
 _BULLET_GLYPHS = "•◦▪▫‣⁃●○◉◆◇■□∙"
 
+_COMPOSE_LEFT = re.compile(r"(?:^|[^A-Za-z])[A-Za-z]$|\)$")
+_COMPOSE_RIGHT = re.compile(r"^(?:\(|[A-Za-z](?![A-Za-z]))")
+
+
+def _inline_bullet_sub(m):
+    """re.sub callback for _debullet: an inline bullet glyph becomes "; ", except
+    a single "◦" used as function composition ("f ◦ g", "(f ◦ g)(x)")."""
+    if m.group().strip() == "◦" and _COMPOSE_LEFT.search(m.string[:m.start()]) \
+            and _COMPOSE_RIGHT.match(m.string[m.end():]):
+        return m.group()
+    return "; "
+
+
 def _debullet(text):
     """Return a fact string as clean prose: no leading '- '/'• ' marker and no
     bullet glyph used as an INLINE separator (which is why bullets were showing up
@@ -4001,8 +4014,10 @@ def _debullet(text):
     # A dash or "N." directly followed by a digit is a number ("-273.15", "3.5"), not a marker.
     s = re.sub(r"^\s*(?:[" + _BULLET_GLYPHS + r"]+|[\-–—*]+(?!\d)|\d+[.)](?!\d))\s*", "", s)
     # Any bullet glyph still inside the text is an inline separator → "; ".
-    # "∙" (bullet operator) is excluded here: inline it is the dot-product sign.
-    s = re.sub(r"\s*[" + _BULLET_GLYPHS.replace("∙", "") + r"]+\s*", "; ", s)
+    # "∙" (bullet operator) is excluded here: inline it is the dot-product sign,
+    # and a lone "◦" between single-letter operands or brackets is function
+    # composition ("(f ◦ g)(x)"), so it is kept too.
+    s = re.sub(r"\s*[" + _BULLET_GLYPHS.replace("∙", "") + r"]+\s*", _inline_bullet_sub, s)
     # Tidy: collapse spaces, drop a "; " that lands right before punctuation, and
     # never emit doubled separators or a trailing one.
     s = re.sub(r"\s{2,}", " ", s)
