@@ -4119,6 +4119,9 @@ _PDF_ALT_MAP = {
     "⁻": "-", "₋": "-",
     # dropped: "ε ≪ 1" printed as "ε  1", "g∘f" as "gf"
     "≪": "<<", "≫": ">>", "∘": "°",
+    # combining bar/hat left over after NFC (no precomposed letter): dropped,
+    # "x̄ = 5.2" (sample mean) printed as "x = 5.2" and "p̂" as "p"
+    "\u0304": "\u00af", "\u0305": "\u00af", "\u0302": "^",
 }
 
 # Superscripts Helvetica lacks (⁻ ⁴ ⁿ ...) are drawn raised with <super> in
