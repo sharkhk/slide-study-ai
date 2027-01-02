@@ -4122,6 +4122,9 @@ _PDF_ALT_MAP = {
     # combining bar/hat left over after NFC (no precomposed letter): dropped,
     # "x̄ = 5.2" (sample mean) printed as "x = 5.2" and "p̂" as "p"
     "\u0304": "\u00af", "\u0305": "\u00af", "\u0302": "^",
+    # ...but y + bar/hat DOES compose (ȳ, ŷ), and the accent was stripped:
+    # "ŷ = b0 + b1x" (regression line) printed as "y = b0 + b1x", "ȳ" as "y"
+    "\u0233": "y\u00af", "\u0232": "Y\u00af", "\u0177": "y^", "\u0176": "Y^",
 }
 
 # Superscripts Helvetica lacks (⁻ ⁴ ⁿ ...) are drawn raised with <super> in
